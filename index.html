@@ -332,11 +332,6 @@ textarea.inp{min-height:150px;resize:vertical;line-height:1.55}
 .success p{color:var(--muted);margin:12px auto 0;max-width:420px}
 .success .btn{margin-top:26px}
 
-/* contact */
-.contact-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:start}
-.contact-left{position:sticky;top:120px}
-.contact-left h2{margin-top:22px}
-.contact-left p{color:var(--muted);margin-top:20px;font-size:18px;max-width:440px}
 .c-points{list-style:none;margin-top:36px;display:grid;gap:16px}
 .c-points li{display:flex;gap:14px;align-items:flex-start}
 .c-points .mk{background:rgba(139,92,246,.16);color:var(--lilac);border:1px solid var(--line2);width:34px;height:34px}
@@ -362,8 +357,6 @@ footer{border-top:1px solid var(--line);padding:40px 0 50px;color:var(--dim);fon
   .work-tall{grid-template-columns:repeat(3,1fr)}
   .book{grid-template-columns:1fr}
   .book-info{border-right:0;border-bottom:1px solid var(--line)}
-  .contact-grid{grid-template-columns:1fr;gap:40px}
-  .contact-left{position:static}
 }
 @media (max-width:860px){
   section{padding:88px 0}
@@ -423,13 +416,13 @@ footer{border-top:1px solid var(--line);padding:40px 0 50px;color:var(--dim);fon
     Sanskar Bijwe
   </a>
   <nav class="nav-links" aria-label="Main">
-    <a href="#work">Work</a><a href="#process">Process</a><a href="#why">Why us</a><a href="#styles">Pick a style</a><a href="#contact">Contact</a><a href="#faq">FAQ</a>
+    <a href="#work">Work</a><a href="#process">Process</a><a href="#why">Why us</a><a href="#styles">Pick a style</a><a href="#faq">FAQ</a>
   </nav>
   <a href="#book" class="btn btn-primary magnetic">Book a call <span class="arr"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M1 6h10M7 2l4 4-4 4" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
   <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><span></span></button>
 </header>
 <div class="mmenu" id="mmenu">
-  <a href="#work">Work</a><a href="#process">Process</a><a href="#why">Why us</a><a href="#styles">Pick a style</a><a href="#contact">Contact</a><a href="#faq">FAQ</a>
+  <a href="#work">Work</a><a href="#process">Process</a><a href="#why">Why us</a><a href="#styles">Pick a style</a><a href="#faq">FAQ</a>
   <a href="#book" class="btn btn-primary">Book a call</a>
 </div>
 
@@ -546,7 +539,7 @@ footer{border-top:1px solid var(--line);padding:40px 0 50px;color:var(--dim);fon
         </ul>
       </div>
     </div>
-    <div class="compare-cta rv"><a href="#contact" class="btn btn-primary magnetic">Start your project <span class="arr"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M1 6h10M7 2l4 4-4 4" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></div>
+    <div class="compare-cta rv"><a href="#styles" class="btn btn-primary magnetic">Start your project <span class="arr"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M1 6h10M7 2l4 4-4 4" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></div>
   </div>
 </section>
 
@@ -663,52 +656,6 @@ footer{border-top:1px solid var(--line);padding:40px 0 50px;color:var(--dim);fon
   </div>
 </section>
 
-<!-- CONTACT -->
-<section id="contact">
-  <div class="wrap contact-grid">
-    <div class="contact-left rv">
-      <span class="eyebrow">Contact us</span>
-      <h2>Contact us for amazing <span class="serif grad">video editing</span> projects</h2>
-      <p>Tell us what you're creating. We'll reply with ideas, a quote and a timeline — usually within 24 hours.</p>
-      <ul class="c-points">
-        <li><span class="mk"><svg viewBox="0 0 14 14" fill="none"><path d="M2.5 7.5l3 3 6-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>Fast replies</b><span>No chasing, no waiting around.</span></div></li>
-        <li><span class="mk"><svg viewBox="0 0 14 14" fill="none"><path d="M2.5 7.5l3 3 6-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>Unlimited revisions</b><span>We edit until you love it.</span></div></li>
-        <li><span class="mk"><svg viewBox="0 0 14 14" fill="none"><path d="M2.5 7.5l3 3 6-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>Simple payments</b><span>Pay securely via UPI.</span></div></li>
-      </ul>
-    </div>
-    <form class="cform rv" id="contactForm" novalidate style="--d:.1s">
-      <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <div class="field"><label for="cName">Name</label><input class="inp" id="cName" name="name" autocomplete="name" placeholder="Your name" required><span class="err">Please enter your name.</span></div>
-      <div class="field"><label for="cEmail">Email</label><input class="inp" id="cEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" required><span class="err">Please enter a valid email.</span></div>
-      <div class="field" role="group" aria-labelledby="lblType">
-        <span class="lbl" id="lblType">What kind of video do you need?</span>
-        <div class="chips">
-          <label class="chip sq"><input type="checkbox" name="video_type" value="Long-form videos"><span>Long-form videos</span></label>
-          <label class="chip sq"><input type="checkbox" name="video_type" value="Short-form videos"><span>Short-form videos</span></label>
-          <label class="chip sq"><input type="checkbox" name="video_type" value="Motion graphics"><span>Motion graphics</span></label>
-        </div>
-        <span class="err">Please choose at least one.</span>
-      </div>
-      <div class="field" role="radiogroup" aria-labelledby="lblBudget">
-        <span class="lbl" id="lblBudget">What is your budget range?</span>
-        <div class="chips">
-          <label class="chip"><input type="radio" name="budget" value="Under ₹500"><span>Under ₹500</span></label>
-          <label class="chip"><input type="radio" name="budget" value="₹500 – ₹1,000"><span>₹500 – ₹1,000</span></label>
-          <label class="chip"><input type="radio" name="budget" value="₹1,000 – ₹2,000"><span>₹1,000 – ₹2,000</span></label>
-          <label class="chip"><input type="radio" name="budget" value="₹2,000 – ₹5,000"><span>₹2,000 – ₹5,000</span></label>
-        </div>
-        <span class="err">Please choose a budget range.</span>
-      </div>
-      <div class="field"><label for="cVision">What is your vision?</label><textarea class="inp" id="cVision" name="vision" placeholder="Share your vision — the style, references, platform, length, deadline… anything that helps." required></textarea><span class="err">Tell us a little about your vision.</span></div>
-      <div class="form-err" role="alert"></div>
-      <div class="submit-row">
-        <button class="btn btn-primary magnetic" type="submit"><span class="spin"></span>Submit <span class="arr"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M1 6h10M7 2l4 4-4 4" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
-        <small>We reply within 24 hours.</small>
-      </div>
-    </form>
-  </div>
-</section>
-
 <!-- FINAL CTA -->
 <section class="final">
   <div class="wrap">
@@ -717,7 +664,7 @@ footer{border-top:1px solid var(--line);padding:40px 0 50px;color:var(--dim);fon
       <p>Let's make it. Book a free call or send us your project — we'll take it from there.</p>
       <div class="ctas">
         <a href="#book" class="btn btn-primary magnetic">Book a call <span class="arr"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M1 6h10M7 2l4 4-4 4" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
-        <a href="#contact" class="btn btn-ghost magnetic">Start a project</a>
+        <a href="#styles" class="btn btn-ghost magnetic">Start a project</a>
       </div>
     </div>
   </div>
@@ -738,7 +685,7 @@ footer{border-top:1px solid var(--line);padding:40px 0 50px;color:var(--dim);fon
   <div class="wrap">
     <div class="foot">
       <a href="#top" class="logo"><span class="logo-mark"><svg viewBox="0 0 12 14"><path d="M0 0l12 7-12 7z" fill="#fff"/></svg></span>Sanskar Bijwe</a>
-      <nav aria-label="Footer"><a href="#work">Work</a><a href="#process">Process</a><a href="#why">Why us</a><a href="#faq">FAQ</a><a href="#book">Book a call</a><a href="#contact">Contact</a></nav>
+      <nav aria-label="Footer"><a href="#work">Work</a><a href="#process">Process</a><a href="#why">Why us</a><a href="#faq">FAQ</a><a href="#book">Book a call</a><a href="#styles">Pick a style</a></nav>
       <span>© <span id="yr"></span> Sanskar Bijwe. All rights reserved.</span>
     </div>
     <div class="big-word" aria-hidden="true">SANSKAR BIJWE</div>
@@ -767,7 +714,7 @@ const FAQS = [
   ["How will I send you the footage?","You can send your footage through Google Drive, a WeTransfer link, or simply by uploading your files on WhatsApp."],
   ["What if I am not satisfied?","We'll figure out what went wrong and do UNLIMITED revisions! Your satisfaction is our priority."],
   ["I need this video ASAP! Can you deliver in 24 hours?","Usually, yes — but it depends on the video and your budget. Editing is complex, so please get in touch with your project description and files. (Faster delivery has an extra fee.)"],
-  ["How do I get started?","Book a call or fill in the contact form. We'll schedule an initial consultation to discuss your needs, preferences and any specific requirements for your edit."],
+  ["How do I get started?","Book a call, or pick a style and send the order form. We'll schedule an initial consultation to discuss your needs, preferences and any specific requirements for your edit."],
   ["What payment methods do you accept?","We accept payments via UPI. Details are shared during the consultation."]
 ];
 /* ====================================================== */
@@ -1022,33 +969,7 @@ const emailOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
 function mark(input,ok){input.classList.toggle('bad',!ok);const e=input.closest('.field').querySelector('.err');if(e)e.classList.toggle('show',!ok);return ok}
 function setLoading(btn,on){btn.disabled=on;btn.classList.toggle('loading',on)}
 
-/* ---------- contact form ---------- */
-const cf=$('#contactForm');
-cf.addEventListener('submit',async e=>{
-  e.preventDefault();
-  const name=$('#cName'),email=$('#cEmail'),vision=$('#cVision');
-  const types=$$('input[name=video_type]:checked',cf).map(i=>i.value);
-  const budget=($('input[name=budget]:checked',cf)||{}).value;
-  let ok=mark(name,name.value.trim().length>1);
-  ok=mark(email,emailOk(email.value))&&ok;
-  const tErr=$$('.err',cf)[2], bErr=$$('.err',cf)[3];
-  tErr.classList.toggle('show',!types.length); ok=ok&&!!types.length;
-  bErr.classList.toggle('show',!budget); ok=ok&&!!budget;
-  ok=mark(vision,vision.value.trim().length>3)&&ok;
-  const fe=$('.form-err',cf);fe.classList.remove('show');
-  if(!ok){const first=$('.bad, .err.show',cf);first&&first.scrollIntoView({behavior:'smooth',block:'center'});return}
-  if($('input[name=_honey]',cf).value) return;
-  const btn=$('button[type=submit]',cf);setLoading(btn,true);
-  try{
-    await send({_subject:`New project request from ${name.value.trim()}`,_template:'table',_replyto:email.value.trim(),
-      'Request type':'Project enquiry',Name:name.value.trim(),Email:email.value.trim(),'Video type':types.join(', '),Budget:budget,Vision:vision.value.trim(),'Sent from':location.href});
-    cf.innerHTML=`<div class="success"><div class="tick"><svg viewBox="0 0 36 36" fill="none"><path d="M9 18.5l6 6 12-13" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h4>Request received!</h4><p>Thanks ${escapeHtml(name.value.trim().split(' ')[0])} — we'll get back to you at ${escapeHtml(email.value.trim())} within 24 hours.</p><a href="#book" class="btn btn-ghost">Or book a call now</a></div>`;
-  }catch(err){fe.textContent='Something went wrong sending your request. Please try again in a moment.';fe.classList.add('show')}
-  finally{setLoading(btn,false)}
-});
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-$$('#contactForm .inp').forEach(i=>i.addEventListener('input',()=>{i.classList.remove('bad');const e=i.closest('.field').querySelector('.err');e&&e.classList.remove('show')}));
-$$('#contactForm input[type=checkbox],#contactForm input[type=radio]').forEach(i=>i.addEventListener('change',()=>{const e=i.closest('.field').querySelector('.err');e&&e.classList.remove('show')}));
 
 /* ---------- booking ---------- */
 const IST_OFFSET=330; // minutes
