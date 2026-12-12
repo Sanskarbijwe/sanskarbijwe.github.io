@@ -987,7 +987,7 @@ const todayIST=istNow(); todayIST.setHours(0,0,0,0);
 let view=new Date(todayIST.getFullYear(),todayIST.getMonth(),1), pickedDate=null, pickedSlot=null;
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const DOW=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
-function available(d){const diff=(d-todayIST)/864e5;return diff>=1&&diff<=MAX_DAYS&&d.getDay()!==0}
+function available(d){const diff=(d-todayIST)/864e5;return diff>=1&&diff<=MAX_DAYS}
 function slotUTC(d,hhmm){const [h,m]=hhmm.split(':').map(Number);return new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),h,m)-IST_OFFSET*60000)}
 function localLabel(d,hhmm){if(userIsIST) return '';return slotUTC(d,hhmm).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}
 function fmt12(hhmm){let [h,m]=hhmm.split(':').map(Number);const ap=h>=12?'pm':'am';h=h%12||12;return `${h}:${String(m).padStart(2,'0')} ${ap}`}
