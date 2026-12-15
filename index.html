@@ -871,7 +871,7 @@ const playSvg='<svg viewBox="0 0 12 14"><path d="M0 0l12 7-12 7z" fill="#fff"/><
 function card(v){
   const el=document.createElement('article');
   el.className=`vcard ${v.shape} rv`;el.dataset.cat=v.cat.join(' ');el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label','Play '+v.title);
-  el.innerHTML=`<img src="posters/${v.id}.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()">
+  el.innerHTML=`<img src="posters/${v.id}.jpg?v=3" alt="" loading="lazy" decoding="async" onerror="this.remove()">
     <video muted loop playsinline preload="none" data-src="videos/${v.id}.mp4"></video>
     <span class="vplay">${playSvg}</span>
     <div class="vmeta"><span class="tag">${v.tag}</span><h3>${v.title}</h3></div>`;
@@ -909,7 +909,7 @@ const lb=$('#lb'), lbv=$('#lbVideo'), lbm=$('#lbMsg');
 function openLB(v){
   $$('.vcard video').forEach(x=>x.pause());
   lbm.style.display='none';lbv.style.display='';
-  lbv.src=`videos/${v.id}.mp4`;lbv.poster=`posters/${v.id}.jpg`;
+  lbv.src=`videos/${v.id}.mp4`;lbv.poster=`posters/${v.id}.jpg?v=3`;
   lb.classList.add('open');document.body.style.overflow='hidden';
   lbv.play().catch(()=>{});
   setTimeout(()=>$('#lbClose').focus(),50);
