@@ -281,6 +281,7 @@ h2{font-size:clamp(38px,5.4vw,68px)}
 .inp::placeholder{color:var(--dim)}
 .inp:focus{border-color:var(--violet);box-shadow:0 0 0 4px rgba(139,92,246,.18);background:rgba(13,9,24,.9)}
 textarea.inp{min-height:150px;resize:vertical;line-height:1.55}
+.ph91{position:relative}.ph91-cc{position:absolute;left:18px;top:50%;transform:translateY(-50%);color:var(--text);font-size:16px;font-weight:600;pointer-events:none}.ph91 .inp{padding-left:58px}
 .inp.bad{border-color:var(--red);box-shadow:0 0 0 4px rgba(255,107,129,.12)}
 .err{color:var(--red);font-size:13px;display:none}
 .err.show{display:block}
@@ -646,7 +647,7 @@ footer{border-top:1px solid var(--line);padding:40px 0 50px;color:var(--dim);fon
               <div class="field"><label for="bkName">Name</label><input class="inp" id="bkName" name="name" autocomplete="name" placeholder="Your name" required><span class="err">Please enter your name.</span></div>
               <div class="field"><label for="bkEmail">Email</label><input class="inp" id="bkEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" required><span class="err">Please enter a valid email.</span></div>
             </div>
-            <div class="field"><label for="bkPhone">WhatsApp number</label><input class="inp" id="bkPhone" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210" required><span class="err">Please enter your WhatsApp number with country code.</span></div>
+            <div class="field"><label for="bkPhone">WhatsApp number</label><div class="ph91"><span class="ph91-cc" aria-hidden="true">+91</span><input class="inp" id="bkPhone" name="whatsapp" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="98765 43210" maxlength="16" aria-label="WhatsApp number, India (+91)" required></div><span class="err">Please enter a valid 10-digit Indian WhatsApp number.</span></div>
             <div class="field"><label for="bkNote">What would you like to discuss? <span class="opt">(optional)</span></label><textarea class="inp" id="bkNote" name="topic" placeholder="Your channel, the kind of videos you need, deadlines…" style="min-height:110px"></textarea></div>
             <div class="form-err" role="alert"></div>
             <div class="submit-row">
@@ -1034,14 +1035,15 @@ bf.addEventListener('submit',async e=>{
   e.preventDefault();
   const name=$('#bkName'),email=$('#bkEmail'),phone=$('#bkPhone');
   let ok=mark(name,name.value.trim().length>1); ok=mark(email,emailOk(email.value))&&ok;
-  ok=mark(phone,/^\+?[\d\s().-]+$/.test(phone.value.trim())&&phone.value.replace(/\D/g,'').length>=8&&phone.value.replace(/\D/g,'').length<=15)&&ok;
+  let pd=phone.value.replace(/\D/g,''); if(pd.length===12&&pd.startsWith('91')) pd=pd.slice(2); else if(pd.length===11&&pd.startsWith('0')) pd=pd.slice(1);
+  ok=mark(phone,/^[6-9]\d{9}$/.test(pd))&&ok;
   const fe=$('.form-err',bf);fe.classList.remove('show');
   if(!ok||!pickedDate||!pickedSlot) return;
   if($('input[name=_honey]',bf).value) return;
   const btn=$('button[type=submit]',bf);setLoading(btn,true);
   try{
     await send({_subject:`New call booking: ${name.value.trim()} — ${pickedDate.toLocaleDateString('en-IN',{day:'numeric',month:'short'})}, ${fmt12(pickedSlot)} IST`,_template:'table',_replyto:email.value.trim(),
-      'Request type':'Discovery call booking',Name:name.value.trim(),Email:email.value.trim(),WhatsApp:phone.value.trim(),
+      'Request type':'Discovery call booking',Name:name.value.trim(),Email:email.value.trim(),WhatsApp:`+91 ${pd.slice(0,5)} ${pd.slice(5)}`,
       'Requested slot (IST)':`${dateLabel(pickedDate)}, ${fmt12(pickedSlot)}`,'Client timezone':userTZ||'unknown','Client local time':userIsIST?'Same as IST':localLabel(pickedDate,pickedSlot),
       'Wants to discuss':$('#bkNote').value.trim()||'—','Sent from':location.href});
     $('#bkDone').textContent=`Thanks ${name.value.trim().split(' ')[0]}! You requested ${selText()}. We'll confirm at ${email.value.trim()} with a Google Meet link within 24 hours.`;
