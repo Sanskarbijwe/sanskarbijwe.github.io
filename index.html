@@ -543,6 +543,56 @@ footer{border-top:1px solid var(--line);padding:40px 0 50px;color:var(--dim);fon
   </div>
 </section>
 
+<!-- PICK YOUR STYLE -->
+<section id="styles">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="eyebrow">Pick your style</span>
+      <h2>Choose the style, <span class="serif grad">I'll edit it</span></h2>
+      <p>Tap a video to preview it, then select the style you want. I'm Sanskar Bijwe, editor, and I'll cut your footage in exactly that style.</p>
+    </div>
+    <div class="styles-grid" id="stylesGrid" role="radiogroup" aria-label="Editing styles"></div>
+    <form class="cform order-form rv" id="orderForm" novalidate>
+      <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="field"><span class="lbl">Your style</span><div class="chosen" id="oStyleText" aria-live="polite">None yet. Pick a style above.</div><span class="err" id="oStyleErr">Please select a style above.</span></div>
+      <div class="field"><label for="oName">Name</label><input class="inp" id="oName" autocomplete="name" placeholder="Your name" required><span class="err">Please enter your name.</span></div>
+      <div class="field"><label for="oContact">Instagram handle or email</label><input class="inp" id="oContact" autocomplete="email" autocapitalize="off" placeholder="@yourhandle or you@example.com" required><span class="err">Enter an Instagram handle (like @yourname) or a valid email.</span></div>
+      <div class="field"><label for="oLink">Link to your raw footage</label><input class="inp" id="oLink" type="url" inputmode="url" autocapitalize="off" placeholder="Google Drive, WeTransfer or Dropbox link" required><span class="err">Please paste a link starting with https://</span></div>
+      <div class="field" role="radiogroup" aria-labelledby="lblOpt">
+        <span class="lbl" id="lblOpt">Choose your option</span>
+        <div class="chips">
+          <label class="chip free" id="oFree"><input type="radio" name="option" value="First edit free"><span>First edit free</span></label>
+          <span class="free-line" id="oFreeLine">Your first edit is completely free. No charge.</span>
+          <label class="chip"><input type="radio" name="option" value="Under ₹500"><span>Under ₹500</span></label>
+          <label class="chip"><input type="radio" name="option" value="₹500 – ₹1,000"><span>₹500 – ₹1,000</span></label>
+          <label class="chip"><input type="radio" name="option" value="₹1,000 – ₹2,000"><span>₹1,000 – ₹2,000</span></label>
+          <label class="chip"><input type="radio" name="option" value="₹2,000 – ₹5,000"><span>₹2,000 – ₹5,000</span></label>
+        </div>
+        <span class="err" id="oOptErr">Please choose an option.</span>
+      </div>
+      <div class="field"><label for="oNotes">Notes <span class="opt">(optional)</span></label><textarea class="inp" id="oNotes" placeholder="Platform, length, deadline, references… anything that helps."></textarea></div>
+      <div class="form-err" role="alert"></div>
+      <div class="submit-row">
+        <button class="btn btn-primary magnetic" type="submit"><span class="spin"></span>Submit order <span class="arr"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M1 6h10M7 2l4 4-4 4" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+        <small>I reply within 24 hours.</small>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final">
+  <div class="wrap">
+    <div class="final-box rv">
+      <h2>Your next video could be <span class="serif grad">the one that blows up.</span></h2>
+      <p>Let's make it. Book a free call or send us your project — we'll take it from there.</p>
+      <div class="ctas">
+        <a href="#book" class="btn btn-primary magnetic">Book a call <span class="arr"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M1 6h10M7 2l4 4-4 4" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        <a href="#styles" class="btn btn-ghost magnetic">Start a project</a>
+      </div>
+    </div>
+  </div>
+</section>
 <!-- BOOK A CALL -->
 <section id="book">
   <div class="wrap">
@@ -619,56 +669,6 @@ footer{border-top:1px solid var(--line);padding:40px 0 50px;color:var(--dim);fon
   </div>
 </section>
 
-<!-- PICK YOUR STYLE -->
-<section id="styles">
-  <div class="wrap">
-    <div class="sec-head rv">
-      <span class="eyebrow">Pick your style</span>
-      <h2>Choose the style, <span class="serif grad">I'll edit it</span></h2>
-      <p>Tap a video to preview it, then select the style you want. I'm Sanskar Bijwe, editor, and I'll cut your footage in exactly that style.</p>
-    </div>
-    <div class="styles-grid" id="stylesGrid" role="radiogroup" aria-label="Editing styles"></div>
-    <form class="cform order-form rv" id="orderForm" novalidate>
-      <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <div class="field"><span class="lbl">Your style</span><div class="chosen" id="oStyleText" aria-live="polite">None yet. Pick a style above.</div><span class="err" id="oStyleErr">Please select a style above.</span></div>
-      <div class="field"><label for="oName">Name</label><input class="inp" id="oName" autocomplete="name" placeholder="Your name" required><span class="err">Please enter your name.</span></div>
-      <div class="field"><label for="oContact">Instagram handle or email</label><input class="inp" id="oContact" autocomplete="email" autocapitalize="off" placeholder="@yourhandle or you@example.com" required><span class="err">Enter an Instagram handle (like @yourname) or a valid email.</span></div>
-      <div class="field"><label for="oLink">Link to your raw footage</label><input class="inp" id="oLink" type="url" inputmode="url" autocapitalize="off" placeholder="Google Drive, WeTransfer or Dropbox link" required><span class="err">Please paste a link starting with https://</span></div>
-      <div class="field" role="radiogroup" aria-labelledby="lblOpt">
-        <span class="lbl" id="lblOpt">Choose your option</span>
-        <div class="chips">
-          <label class="chip free" id="oFree"><input type="radio" name="option" value="First edit free"><span>First edit free</span></label>
-          <span class="free-line" id="oFreeLine">Your first edit is completely free. No charge.</span>
-          <label class="chip"><input type="radio" name="option" value="Under ₹500"><span>Under ₹500</span></label>
-          <label class="chip"><input type="radio" name="option" value="₹500 – ₹1,000"><span>₹500 – ₹1,000</span></label>
-          <label class="chip"><input type="radio" name="option" value="₹1,000 – ₹2,000"><span>₹1,000 – ₹2,000</span></label>
-          <label class="chip"><input type="radio" name="option" value="₹2,000 – ₹5,000"><span>₹2,000 – ₹5,000</span></label>
-        </div>
-        <span class="err" id="oOptErr">Please choose an option.</span>
-      </div>
-      <div class="field"><label for="oNotes">Notes <span class="opt">(optional)</span></label><textarea class="inp" id="oNotes" placeholder="Platform, length, deadline, references… anything that helps."></textarea></div>
-      <div class="form-err" role="alert"></div>
-      <div class="submit-row">
-        <button class="btn btn-primary magnetic" type="submit"><span class="spin"></span>Submit order <span class="arr"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M1 6h10M7 2l4 4-4 4" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
-        <small>I reply within 24 hours.</small>
-      </div>
-    </form>
-  </div>
-</section>
-
-<!-- FINAL CTA -->
-<section class="final">
-  <div class="wrap">
-    <div class="final-box rv">
-      <h2>Your next video could be <span class="serif grad">the one that blows up.</span></h2>
-      <p>Let's make it. Book a free call or send us your project — we'll take it from there.</p>
-      <div class="ctas">
-        <a href="#book" class="btn btn-primary magnetic">Book a call <span class="arr"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M1 6h10M7 2l4 4-4 4" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
-        <a href="#styles" class="btn btn-ghost magnetic">Start a project</a>
-      </div>
-    </div>
-  </div>
-</section>
 <!-- FAQ -->
 <section id="faq">
   <div class="wrap">
