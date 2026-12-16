@@ -873,19 +873,21 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden) wake(); 
 
 /* ---------- work grid ---------- */
 let current=null;
+// Stop a hover preview AND cancel its download, so it never eats the bandwidth of the video being watched.
+function stopVid(x){x.pause();x.closest('.vcard').classList.remove('playing');if(x.getAttribute('src')){x.removeAttribute('src');x.load()}}
 const playSvg='<svg viewBox="0 0 12 14"><path d="M0 0l12 7-12 7z" fill="#fff"/></svg>';
 function card(v){
   const el=document.createElement('article');
   el.className=`vcard ${v.shape} rv`;el.dataset.cat=v.cat.join(' ');el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label','Play '+v.title);
   el.innerHTML=`<img src="posters/${v.id}.jpg?v=3" alt="" loading="lazy" decoding="async" onerror="this.remove()">
-    <video muted loop playsinline preload="none" data-src="videos/${v.id}.mp4"></video>
+    <video muted loop playsinline preload="none" data-src="videos/${v.id}.mp4?v=4"></video>
     <span class="vplay">${playSvg}</span>
     <div class="vmeta"><span class="tag">${v.tag}</span><h3>${v.title}</h3></div>`;
   const vid=$('video',el);
   if(fine){
-    el.addEventListener('mouseenter',()=>{ if(current&&current!==vid){current.pause();current.closest('.vcard').classList.remove('playing')} current=vid;
+    el.addEventListener('mouseenter',()=>{ if(current&&current!==vid) stopVid(current); current=vid;
       if(!vid.getAttribute('src')) vid.src=vid.dataset.src; vid.play().then(()=>el.classList.add('playing')).catch(()=>{})});
-    el.addEventListener('mouseleave',()=>{vid.pause();el.classList.remove('playing')});
+    el.addEventListener('mouseleave',()=>stopVid(vid));
     if(!reduce){
       el.addEventListener('mousemove',e=>{const r=el.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
         el.style.transform=`perspective(900px) rotateY(${x*6}deg) rotateX(${-y*6}deg) scale(1.015)`});
@@ -913,9 +915,9 @@ $$('.filters button').forEach(b=>b.addEventListener('click',()=>{
 /* lightbox */
 const lb=$('#lb'), lbv=$('#lbVideo'), lbm=$('#lbMsg');
 function openLB(v){
-  $$('.vcard video').forEach(x=>x.pause());
+  $$('.vcard video').forEach(stopVid);current=null;
   lbm.style.display='none';lbv.style.display='';
-  lbv.src=`videos/${v.id}.mp4`;lbv.poster=`posters/${v.id}.jpg?v=3`;
+  lbv.src=`videos/${v.id}.mp4?v=4`;lbv.poster=`posters/${v.id}.jpg?v=3`;
   lb.classList.add('open');document.body.style.overflow='hidden';
   lbv.play().catch(()=>{});
   setTimeout(()=>$('#lbClose').focus(),50);
