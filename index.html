@@ -555,7 +555,7 @@ footer{border-top:1px solid var(--line);padding:40px 0 50px;color:var(--dim);fon
     <div class="styles-grid" id="stylesGrid" role="radiogroup" aria-label="Editing styles"></div>
     <form class="cform order-form rv" id="orderForm" novalidate>
       <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <div class="field"><span class="lbl">Your style</span><div class="chosen" id="oStyleText" aria-live="polite">None yet. Pick a style above.</div><span class="err" id="oStyleErr">Please select a style above.</span></div>
+      <div class="field"><span class="lbl">Your style <span class="opt">(optional)</span></span><div class="chosen" id="oStyleText" aria-live="polite">None selected. Pick a style above, or skip it.</div></div>
       <div class="field"><label for="oName">Name</label><input class="inp" id="oName" autocomplete="name" placeholder="Your name" required><span class="err">Please enter your name.</span></div>
       <div class="field"><label for="oContact">Instagram handle or email</label><input class="inp" id="oContact" autocomplete="email" autocapitalize="off" placeholder="@yourhandle or you@example.com" required><span class="err">Enter an Instagram handle (like @yourname) or a valid email.</span></div>
       <div class="field"><label for="oLink">Link to your raw footage</label><input class="inp" id="oLink" type="url" inputmode="url" autocapitalize="off" placeholder="Google Drive, WeTransfer or Dropbox link" required><span class="err">Please paste a link starting with https://</span></div>
@@ -951,9 +951,9 @@ STYLES.forEach((s,i)=>{
   if(s.placeholder) c.insertAdjacentHTML('afterbegin','<span class="ph">Style video<br>coming soon</span>');
   const d=document.createElement('p');d.className='sdesc';d.textContent=s.desc;
   const b=document.createElement('button');b.type='button';b.className='btn btn-ghost sbtn';b.setAttribute('role','radio');b.setAttribute('aria-checked','false');b.textContent='Select this style';
-  b.addEventListener('click',()=>{pickedStyle=s;
-    $$('.spick').forEach(x=>{const on=x===w,sb=$('.sbtn',x);x.classList.toggle('on',on);sb.setAttribute('aria-checked',on);sb.textContent=on?'✓ Selected':'Select this style'});
-    const t=$('#oStyleText');if(t){t.textContent=s.name;t.classList.add('set')}const er=$('#oStyleErr');er&&er.classList.remove('show')});
+  b.addEventListener('click',()=>{pickedStyle=pickedStyle===s?null:s; // click again to unselect
+    $$('.spick').forEach(x=>{const on=!!pickedStyle&&x===w,sb=$('.sbtn',x);x.classList.toggle('on',on);sb.setAttribute('aria-checked',on);sb.textContent=on?'✓ Selected (tap to unselect)':'Select this style'});
+    const t=$('#oStyleText');if(t){t.textContent=pickedStyle?pickedStyle.name:'None selected. Pick a style above, or skip it.';t.classList.toggle('set',!!pickedStyle)}});
   w.append(c,d,b);$('#stylesGrid').appendChild(w);
 });
 observeRv();
@@ -1060,21 +1060,20 @@ of.addEventListener('submit',async e=>{
   e.preventDefault();
   const name=$('#oName'),contact=$('#oContact'),link=$('#oLink'),notes=$('#oNotes');
   const opt=($('input[name=option]:checked',of)||{}).value, cv=contact.value.trim(), isEmail=emailOk(cv);
-  let ok=!!pickedStyle; $('#oStyleErr').classList.toggle('show',!ok);
-  ok=mark(name,name.value.trim().length>1)&&ok;
+  let ok=mark(name,name.value.trim().length>1);
   ok=mark(contact,isEmail||/^@?[A-Za-z0-9._]{1,30}$/.test(cv))&&ok;
   ok=mark(link,/^https?:\/\/[^\s.]+\.\S+/.test(link.value.trim()))&&ok;
   $('#oOptErr').classList.toggle('show',!opt); ok=ok&&!!opt;
   const fe=$('.form-err',of);fe.classList.remove('show');
-  if(!ok){(pickedStyle?$('.bad, .err.show',of):$('#stylesGrid')).scrollIntoView({behavior:'smooth',block:'center'});return}
+  if(!ok){$('.bad, .err.show',of).scrollIntoView({behavior:'smooth',block:'center'});return}
   if($('input[name=_honey]',of).value) return;
   const free=opt==='First edit free', first=name.value.trim().split(' ')[0];
   const btn=$('button[type=submit]',of);setLoading(btn,true);
   try{
-    await send({_subject:`New ${free?'FREE':'paid'} edit order: ${name.value.trim()} — ${pickedStyle.name}`,_template:'table',...(isEmail?{_replyto:cv}:{}),
-      'Request type':'Style order',Name:name.value.trim(),'Instagram / email':cv,'Style':pickedStyle.name,'Style ID':pickedStyle.id,
+    await send({_subject:`New ${free?'FREE':'paid'} edit order: ${name.value.trim()} — ${pickedStyle?pickedStyle.name:'No style picked'}`,_template:'table',...(isEmail?{_replyto:cv}:{}),
+      'Request type':'Style order',Name:name.value.trim(),'Instagram / email':cv,'Style':pickedStyle?pickedStyle.name:'Not selected (optional)','Style ID':pickedStyle?pickedStyle.id:'—',
       'Option':opt,'Free or paid':free?'FREE first edit':'Paid','Raw footage':link.value.trim(),Notes:notes.value.trim()||'—','Sent from':location.href});
-    of.innerHTML=`<div class="success"><div class="tick"><svg viewBox="0 0 36 36" fill="none"><path d="M9 18.5l6 6 12-13" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h4>Order received!</h4><p>Thanks ${escapeHtml(first)}. I've got your footage link and your ${escapeHtml(pickedStyle.name)} pick${free?' for your free first edit':''}. I'll reply at ${escapeHtml(cv)} within 24 hours.</p></div>`;
+    of.innerHTML=`<div class="success"><div class="tick"><svg viewBox="0 0 36 36" fill="none"><path d="M9 18.5l6 6 12-13" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h4>Order received!</h4><p>Thanks ${escapeHtml(first)}. I've got your footage link and ${pickedStyle?'your '+escapeHtml(pickedStyle.name)+' pick':'your details'}${free?' for your free first edit':''}. I'll reply at ${escapeHtml(cv)} within 24 hours.</p></div>`;
   }catch(err){fe.textContent='Something went wrong sending your order. Please try again in a moment.';fe.classList.add('show')}
   finally{setLoading(btn,false)}
 });
