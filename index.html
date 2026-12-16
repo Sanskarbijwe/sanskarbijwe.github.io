@@ -311,6 +311,7 @@ textarea.inp{min-height:150px;resize:vertical;line-height:1.55}
 .spick{display:flex;flex-direction:column;gap:12px;padding:10px;border-radius:calc(var(--r) + 8px);border:1px solid var(--line);background:rgba(13,9,24,.6);transition:border-color .3s,box-shadow .4s,background .3s}
 .spick.on{border-color:var(--violet);background:rgba(139,92,246,.12);box-shadow:0 0 0 2px var(--violet),0 30px 80px -30px rgba(139,92,246,.8)}
 .spick .ph{position:absolute;inset:10px;z-index:1;display:grid;place-items:center;text-align:center;color:var(--dim);font:600 12px/1.5 var(--body);letter-spacing:.08em;text-transform:uppercase;border:1px dashed var(--line2);border-radius:calc(var(--r) - 8px)}
+.vcard.fit img,.vcard.fit video{object-fit:contain}
 .spick .sdesc{color:var(--muted);font-size:14px;line-height:1.45;padding:0 6px}
 .spick .sbtn{width:100%;justify-content:center;padding:13px 16px;font-size:15px;margin-top:auto}
 .spick.on .sbtn{background:var(--violet);border-color:var(--violet);color:#fff}
@@ -939,15 +940,15 @@ observeRv();
 /* ---------- pick your style ---------- */
 // To add a style: put videos/<id>.mp4 (and optional posters/<id>.jpg) in the repo, then fill name/desc and drop placeholder.
 const STYLES=[
-  {id:"style-1",name:"Style 1 (coming soon)",desc:"Placeholder. Style video and description coming soon.",placeholder:true},
-  {id:"style-2",name:"Style 2 (coming soon)",desc:"Placeholder. Style video and description coming soon.",placeholder:true},
-  {id:"style-3",name:"Style 3 (coming soon)",desc:"Placeholder. Style video and description coming soon.",placeholder:true}
+  {id:"right-audience",name:"You don't need a huge audience",desc:"Talking head with bold animated captions, clean motion graphics and UI cards in a split layout."},
+  {id:"mindset-reel",  name:"1M views, 0 buyers — mindset reel",desc:"Fast-paced mindset reel with punchy captions, quick cuts and motion graphics."},
+  {id:"brand-design",  name:"Brand launch story",desc:"Cinematic long-form brand story with motion design. Widescreen 16:9.",fit:true}
 ];
 let pickedStyle=null;
 STYLES.forEach((s,i)=>{
   const w=document.createElement('div');w.className='spick rv';w.style.setProperty('--d',i*.1+'s');
   const c=card({id:s.id,shape:'tall',tag:s.placeholder?'Placeholder':'Style '+(i+1),title:s.name,cat:['style']});
-  c.classList.remove('rv');c.setAttribute('aria-label','Preview '+s.name);
+  c.classList.remove('rv');if(s.fit)c.classList.add('fit');c.setAttribute('aria-label','Preview '+s.name);
   if(s.placeholder) c.insertAdjacentHTML('afterbegin','<span class="ph">Style video<br>coming soon</span>');
   const d=document.createElement('p');d.className='sdesc';d.textContent=s.desc;
   const b=document.createElement('button');b.type='button';b.className='btn btn-ghost sbtn';b.setAttribute('role','radio');b.setAttribute('aria-checked','false');b.textContent='Select this style';
