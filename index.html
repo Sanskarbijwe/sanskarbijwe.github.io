@@ -873,6 +873,12 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden) wake(); 
 
 /* ---------- work grid ---------- */
 let current=null;
+// Videos stream from the jsDelivr CDN (same files as this repo, pinned to a commit) because GitHub Pages
+// serves large files very slowly. If the CDN fails, the player falls back to the copy on this site.
+// When adding a video: commit it, then set the commit hash below to that commit (or newer).
+const VCDN='https://cdn.jsdelivr.net/gh/Sanskarbijwe/sanskarbijwe.github.io@2fb6c15/videos/';
+const vUrl=id=>VCDN+id+'.mp4', vLocal=id=>`videos/${id}.mp4?v=4`;
+function useLocalOnError(x){x.addEventListener('error',()=>{const l=x.dataset.local;if(l&&x.getAttribute('src')&&x.getAttribute('src')!==l){x.dataset.src=l;x.src=l;x.play().catch(()=>{})}})}
 // Stop a hover preview AND cancel its download, so it never eats the bandwidth of the video being watched.
 function stopVid(x){x.pause();x.closest('.vcard').classList.remove('playing');if(x.getAttribute('src')){x.removeAttribute('src');x.load()}}
 const playSvg='<svg viewBox="0 0 12 14"><path d="M0 0l12 7-12 7z" fill="#fff"/></svg>';
@@ -880,10 +886,10 @@ function card(v){
   const el=document.createElement('article');
   el.className=`vcard ${v.shape} rv`;el.dataset.cat=v.cat.join(' ');el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label','Play '+v.title);
   el.innerHTML=`<img src="posters/${v.id}.jpg?v=3" alt="" loading="lazy" decoding="async" onerror="this.remove()">
-    <video muted loop playsinline preload="none" data-src="videos/${v.id}.mp4?v=4"></video>
+    <video muted loop playsinline preload="none" data-src="${vUrl(v.id)}" data-local="${vLocal(v.id)}"></video>
     <span class="vplay">${playSvg}</span>
     <div class="vmeta"><span class="tag">${v.tag}</span><h3>${v.title}</h3></div>`;
-  const vid=$('video',el);
+  const vid=$('video',el);useLocalOnError(vid);
   if(fine){
     el.addEventListener('mouseenter',()=>{ if(current&&current!==vid) stopVid(current); current=vid;
       if(!vid.getAttribute('src')) vid.src=vid.dataset.src; vid.play().then(()=>el.classList.add('playing')).catch(()=>{})});
@@ -917,12 +923,14 @@ const lb=$('#lb'), lbv=$('#lbVideo'), lbm=$('#lbMsg');
 function openLB(v){
   $$('.vcard video').forEach(stopVid);current=null;
   lbm.style.display='none';lbv.style.display='';
-  lbv.src=`videos/${v.id}.mp4?v=4`;lbv.poster=`posters/${v.id}.jpg?v=3`;
+  lbv.dataset.local=vLocal(v.id);lbv.src=vUrl(v.id);lbv.poster=`posters/${v.id}.jpg?v=3`;
   lb.classList.add('open');document.body.style.overflow='hidden';
   lbv.play().catch(()=>{});
   setTimeout(()=>$('#lbClose').focus(),50);
 }
-lbv.addEventListener('error',()=>{lbv.style.display='none';lbm.style.display='block'});
+lbv.addEventListener('error',()=>{if(!lbv.getAttribute('src'))return; // closing the player is not an error
+  if(lbv.dataset.local){lbv.src=lbv.dataset.local;lbv.dataset.local='';lbv.play().catch(()=>{});return} // CDN failed: use this site's copy
+  lbv.style.display='none';lbm.style.display='block'});
 function closeLB(){lb.classList.remove('open');lbv.pause();lbv.removeAttribute('src');lbv.load();document.body.style.overflow=''}
 $('#lbClose').addEventListener('click',closeLB);
 lb.addEventListener('click',e=>{if(e.target===lb)closeLB()});
