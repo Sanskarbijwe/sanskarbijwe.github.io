@@ -356,7 +356,7 @@ footer h2{max-width:15ch;margin-inline:auto;text-align:center;font-size:clamp(40
         <tr><td>Slow communication</td><td>Proactive communication</td></tr>
         <tr><td>No revisions</td><td>Unlimited revisions</td></tr>
         <tr><td>Slow delivery</td><td>Delivery on time</td></tr>
-        <tr><td>Outsourced to mediocre talent</td><td>Experts with years of experience</td></tr>
+        <tr><td>Outsourced to mediocre talent</td><td>Expert with years of experience</td></tr>
       </tbody></table>
     </div>
   </div>
@@ -639,7 +639,7 @@ const HERO=window.HERO={t:reduce?3:0,playing:!reduce,visible:true,dur:8,draw:nul
     const box=el=>({l:el.offsetLeft,t:el.offsetTop,w:el.offsetWidth,h:el.offsetHeight});
     const tall=innerWidth<=860, f=rows.map(box), d=box(dir), o=box(out);
     const curves=(tall?[[f[4],d,1],[d,o,1]]:[...f.map(b=>[b,d,0]),[d,o,0]]).map(curve);
-    wires.innerHTML=curves.map(c=>`<path d="M${c[0]} ${c[1]}C${c.slice(2).join(' ')}"/>`).join('');
+    wires.innerHTML=curves.map(c=>`<path d="M${c[0]} ${c[1]-(tall?12:0)}L${c[0]} ${c[1]}C${c.slice(2).join(' ')}${tall?'v12':''}"/>`).join('');
     layer.innerHTML='<i></i>'.repeat(curves.length*PER); const dots=[...layer.children];
     anims=dots.map((el,k)=>{
       const i=Math.floor(k/PER), n=k%PER, c=curves[i];
@@ -648,10 +648,14 @@ const HERO=window.HERO={t:reduce?3:0,playing:!reduce,visible:true,dur:8,draw:nul
       const an=el.animate(frames,{duration:DUR,iterations:Infinity,delay:-DUR*((n/PER+i*.13)%1)});
       if(!seen) an.pause(); return an});
   }
+  // every box floats gently, each a little out of step with the next; smaller for visitors who ask for less motion
+  const drift=(el,px,ms,at)=>{const a=el.animate([{transform:`translateY(${-px}px)`},{transform:`translateY(${px}px)`}],
+    {duration:ms,delay:-ms*at,iterations:Infinity,direction:'alternate',easing:'ease-in-out'});a.pause();return a};
+  const k=reduce?.7:1, floats=[...rows.map((el,i)=>drift(el,5*k,2200,i*.22)),...team.map((el,i)=>drift(el,2.5*k,1900,i*.25)),drift(dir,8*k,2900,.3),drift(out,10*k,2500,.8)];
   // the team takes turns, then the export glows
   const next=()=>{team.forEach((el,i)=>el.classList.toggle('on',i===turn));out.classList.toggle('on',turn>=team.length);turn=(turn+1)%(team.length+2)};
   new IntersectionObserver(es=>{const s=es[es.length-1].isIntersecting;if(s===seen)return;seen=s;
-    anims.forEach(a=>s?a.play():a.pause()); clearInterval(timer); if(s){next();timer=setInterval(next,900)}}).observe(pipe);
+    [...anims,...floats].forEach(a=>s?a.play():a.pause()); clearInterval(timer); if(s){next();timer=setInterval(next,900)}}).observe(pipe);
   new ResizeObserver(fit).observe(pipe);
 }
 
