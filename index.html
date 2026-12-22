@@ -831,10 +831,10 @@ new IntersectionObserver(es=>$('.wa-float').classList.toggle('away',es[es.length
 if(CAL_LINK){
   const main=$('#book .book-main'), box=$('#calBox'), load=$('#calLoad');
   const start=()=>{
-    let settled=false;
     main.classList.add('cal-on');load.hidden=false;box.hidden=false;box.style.cssText='height:0;min-height:0;overflow:hidden';
-    const done=ok=>{if(settled)return;settled=true;clearTimeout(late);load.hidden=true;
-      if(ok)box.style.cssText='';else{box.hidden=true;main.classList.remove('cal-on')}};
+    // slow or failed: show the built-in calendar. If Cal.com turns up late it still takes over, unless a date is already picked there.
+    const done=ok=>{clearTimeout(late);load.hidden=true;
+      if(ok&&!pickedDate){main.classList.add('cal-on');box.style.cssText=''}else if(box.style.cssText)main.classList.remove('cal-on')};
     const late=setTimeout(()=>done(false),15000);
     // Cal.com's standard loader: queues calls until its script arrives
     const Cal=window.Cal=function(){Cal.q.push(arguments)};Cal.q=[];Cal.ns={};Cal.loaded=true;
