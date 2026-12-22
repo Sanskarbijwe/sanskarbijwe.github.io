@@ -709,6 +709,7 @@ const VIDEOS = [
   {id:"brand-design",         title:"Brand launch story",            tag:"Long form",       cat:["long","motion"], shape:"wide"},
   {id:"stop-chasing-followers", title:"Stop chasing followers",       tag:"Long form",       cat:["long","motion"], shape:"wide"},
   {id:"premium-talking-head", title:"Premium talking-head edit",     tag:"Long form",       cat:["long"],          shape:"wide"},
+  {id:"whisper-edit",         title:"Short form",                    tag:"Short form",      cat:["short","motion"],shape:"tall"},
   {id:"fake-money-reel",      title:"Real money vs fake money — podcast reel",tag:"Short form",cat:["short","motion"],shape:"tall"},
   {id:"edu-short-2",          title:"How editors close more clients",tag:"Short form",      cat:["short","motion"],shape:"tall"},
   {id:"facial-final",         title:"Esthetician pricing reel",      tag:"Short form",      cat:["short","motion"],shape:"tall"},
@@ -876,7 +877,7 @@ let current=null;
 // Videos stream from the jsDelivr CDN (same files as this repo, pinned to a commit) because GitHub Pages
 // serves large files very slowly. If the CDN fails, the player falls back to the copy on this site.
 // When adding a video: commit it, then set the commit hash below to that commit (or newer).
-const VCDN='https://cdn.jsdelivr.net/gh/Sanskarbijwe/sanskarbijwe.github.io@2fb6c15/videos/';
+const VCDN='https://cdn.jsdelivr.net/gh/Sanskarbijwe/sanskarbijwe.github.io@26703a2/videos/';
 const vUrl=id=>VCDN+id+'.mp4', vLocal=id=>`videos/${id}.mp4?v=4`;
 function useLocalOnError(x){x.addEventListener('error',()=>{const l=x.dataset.local;if(l&&x.getAttribute('src')&&x.getAttribute('src')!==l){x.dataset.src=l;x.src=l;x.play().catch(()=>{})}})}
 // Stop a hover preview AND cancel its download, so it never eats the bandwidth of the video being watched.
