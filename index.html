@@ -486,8 +486,10 @@ footer h2{max-width:15ch;margin-inline:auto;text-align:center;font-size:clamp(40
 
 <script>
 /* ======================= CONFIG ======================= */
-// Where form + booking requests are delivered (FormSubmit relay → owner's inbox).
-const FORM_ENDPOINT = "https://formsubmit.co/ajax/fb5ae3cf0fba003a609c36550fef6119";
+// Where form + booking requests are delivered: Web3Forms emails the owner. The access key is public by design.
+const WEB3_ENDPOINT = "https://api.web3forms.com/submit", WEB3_KEY = "654f6b28-ea4e-46a8-8d72-252803644f55";
+// Slow backup (FormSubmit), used only if Web3Forms refuses or can't be reached.
+const BACKUP_ENDPOINT = "https://formsubmit.co/ajax/fb5ae3cf0fba003a609c36550fef6119";
 const BRAND = "Sanskar Bijwe";
 const VIDEOS = [
   {id:"brand-design", cat:["long","motion"], shape:"wide"},
@@ -768,19 +770,23 @@ try{firstVisit=!localStorage.getItem('sb_seen')||sessionStorage.getItem('sb_firs
 if(!firstVisit){$('#oFree').remove();$('#oFreeLine').remove()}
 
 /* ---------- submit helper ---------- */
-async function send(payload){
-  // A plain form post: JSON would make the browser ask the slow mail service for permission first, doubling the wait.
-  // keepalive lets it finish even if the visitor leaves the page. No automatic retry, so nothing is emailed twice.
-  const res=await fetch(FORM_ENDPOINT,{method:'POST',headers:{'Accept':'application/json'},body:new URLSearchParams(payload),keepalive:true,signal:AbortSignal.timeout?AbortSignal.timeout(180000):undefined});
-  let data={};try{data=await res.json()}catch(e){}
-  if(!res.ok||String(data.success)==='false') throw new Error(data.message||'Request failed');
-  return data;
+// A plain form post, so the browser skips the extra permission request that JSON needs.
+// keepalive lets it finish even if the visitor leaves the page.
+async function post(url,fields,ms){
+  const res=await fetch(url,{method:'POST',headers:{'Accept':'application/json'},body:new URLSearchParams(fields),keepalive:true,signal:AbortSignal.timeout?AbortSignal.timeout(ms):undefined});
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok||String(data.success)!=='true') throw new Error(data.message||'Request failed');
+}
+async function send({subject,replyto,...fields}){
+  const reply=(k)=>replyto?{[k]:replyto}:{};
+  if(WEB3_KEY) try{return await post(WEB3_ENDPOINT,{access_key:WEB3_KEY,subject,from_name:BRAND+' website',...reply('replyto'),...fields},20000)}catch(e){console.warn('Web3Forms:',e.message)}
+  return post(BACKUP_ENDPOINT,{_subject:subject,_template:'table',...reply('_replyto'),...fields},180000);
 }
 const emailOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
 function mark(input,ok){input.classList.toggle('bad',!ok);const e=input.closest('.field').querySelector('.err');if(e)e.classList.toggle('show',!ok);return ok}
 // open the connection to the mail service as soon as someone starts filling in a form
 addEventListener('focusin',function warm(e){if(!e.target.closest('#bookForm,#orderForm'))return;removeEventListener('focusin',warm);
-  const l=document.createElement('link');l.rel='preconnect';l.href=new URL(FORM_ENDPOINT).origin;l.crossOrigin='anonymous';document.head.appendChild(l)});
+  const l=document.createElement('link');l.rel='preconnect';l.href=new URL(WEB3_KEY?WEB3_ENDPOINT:BACKUP_ENDPOINT).origin;l.crossOrigin='anonymous';document.head.appendChild(l)});
 function setLoading(btn,on){btn.disabled=on;btn.classList.toggle('loading',on)}
 
 
@@ -858,7 +864,7 @@ bf.addEventListener('submit',async e=>{
   $('#bkDone').textContent=`Sending your request for ${when}. No need to wait here, you can keep browsing this page.`;
   toStep(3);
   try{
-    await send({_subject:`New call booking: ${name.value.trim()} — ${pickedDate.toLocaleDateString('en-IN',{day:'numeric',month:'short'})}, ${fmt12(pickedSlot)} IST`,_template:'table',_replyto:email.value.trim(),
+    await send({subject:`New call booking: ${name.value.trim()} — ${pickedDate.toLocaleDateString('en-IN',{day:'numeric',month:'short'})}, ${fmt12(pickedSlot)} IST`,replyto:email.value.trim(),
       'Request type':'Discovery call booking',Name:name.value.trim(),Email:email.value.trim(),WhatsApp:`+91 ${pd.slice(0,5)} ${pd.slice(5)}`,
       'Requested slot (IST)':`${dateLabel(pickedDate)}, ${fmt12(pickedSlot)}`,'Client timezone':userTZ||'unknown','Client local time':userIsIST?'Same as IST':localLabel(pickedDate,pickedSlot),
       'Wants to discuss':$('#bkNote').value.trim()||'—','Sent from':location.href});
@@ -891,7 +897,7 @@ of.addEventListener('submit',async e=>{
   of.append(box);of.classList.add('sent');
   const top=of.getBoundingClientRect().top; if(top<0||top>innerHeight*.6) glideTo(()=>of.getBoundingClientRect().top+scrollY-92);
   try{
-    await send({_subject:`New ${free?'FREE':'paid'} edit order: ${name.value.trim()} — ${style?style.name:'No style picked'}`,_template:'table',...(isEmail?{_replyto:cv}:{}),
+    await send({subject:`New ${free?'FREE':'paid'} edit order: ${name.value.trim()} — ${style?style.name:'No style picked'}`,...(isEmail?{replyto:cv}:{}),
       'Request type':'Style order',Name:name.value.trim(),'Instagram / email':cv,'Style':style?style.name:'Not selected (optional)','Style ID':style?style.id:'—',
       'Option':opt,'Free or paid':free?'FREE first edit':'Paid','Raw footage':link.value.trim(),Notes:notes.value.trim()||'—','Sent from':location.href});
     box.classList.remove('sending');
