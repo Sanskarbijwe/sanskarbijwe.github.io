@@ -131,7 +131,12 @@ body::before,.hero::before,.mark,.mark canvas,.tctl output,.tl .wrap{will-change
 .work-wide{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-bottom:16px}
 .work-wide .vcard{grid-column:span 2}.work-wide .vcard:first-child{grid-column:span 4;grid-row:span 2}
 .work-wide.two .vcard{grid-column:span 3;grid-row:auto}
-.work-tall{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.tall-row{position:relative}
+.work-tall{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;padding:14px 2px;margin:-14px -2px;scroll-padding-inline:2px}.work-tall::-webkit-scrollbar{display:none}
+.work-tall .vcard{flex:0 0 calc((100% - 48px)/4);scroll-snap-align:start}
+.tall-nav{position:absolute;top:50%;z-index:5;width:56px;height:56px;margin-top:-28px;border-radius:50%;border:0;background:#e9e1ff;color:#1a1030;display:grid;place-items:center;cursor:pointer;box-shadow:0 14px 40px -8px rgba(0,0,0,.85);transition:background .2s,transform .3s var(--ease),opacity .25s,visibility .25s}
+.tall-nav:hover{background:#fff;transform:scale(1.08)}.tall-nav:active{transform:scale(.94)}.tall-nav:disabled{opacity:0;visibility:hidden}.tall-nav svg{width:24px;height:24px}
+.tall-nav.prev{left:-20px}.tall-nav.next{right:-20px}
 .vcard{position:relative;border-radius:var(--r);overflow:hidden;background:var(--panel);cursor:pointer;transition:transform .4s var(--ease),box-shadow .3s}
 .vcard.wide{aspect-ratio:16/9}.vcard.tall{aspect-ratio:9/16}
 .vcard img,.vcard video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -260,7 +265,7 @@ footer h2{max-width:15ch;margin-inline:auto;text-align:center;font-size:clamp(40
   .nav-links,.nav>.btn{display:none}.burger{display:grid}
   .head{grid-template-columns:1fr}.head p{max-width:44ch}
   .steps{grid-template-columns:1fr;gap:12px}
-  .work-tall{grid-template-columns:1fr 1fr;gap:12px}.work-wide{gap:12px;margin-bottom:12px}
+  .work-tall{gap:12px}.work-tall .vcard{flex-basis:calc((100% - 12px)/2.2)}.tall-nav{width:48px;height:48px;margin-top:-24px}.tall-nav.prev{left:-8px}.tall-nav.next{right:-8px}.work-wide{gap:12px;margin-bottom:12px}
   .work-wide .vcard:nth-child(n){grid-column:span 6;grid-row:auto}
   .cal-wrap{grid-template-columns:1fr}.slots{grid-template-columns:repeat(3,1fr);max-height:none}.slots-empty{grid-column:1/-1}
   .faqs{grid-template-columns:1fr}.faqs h2{position:static}
@@ -338,7 +343,11 @@ footer h2{max-width:15ch;margin-inline:auto;text-align:center;font-size:clamp(40
     <div class="head rv"><h2>Edits that <em>stop the scroll</em></h2><p>Recent exports. Hover to preview, click to watch with sound.</p></div>
     <div class="filters" role="group" aria-label="Filter work"><button class="on" data-f="all">All work</button><button data-f="long">Long form</button><button data-f="short">Short form</button><button data-f="motion">Motion graphics</button></div>
     <div class="work-wide" id="workWide"></div>
-    <div class="work-tall" id="workTall"></div>
+    <div class="tall-row rv" id="tallRow">
+      <button class="tall-nav prev" type="button" aria-label="Show previous short-form videos" aria-controls="workTall" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="work-tall" id="workTall"></div>
+      <button class="tall-nav next" type="button" aria-label="Show more short-form videos" aria-controls="workTall"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
   </div>
 </section>
 
@@ -701,6 +710,15 @@ function card(v){
   return el;
 }
 VIDEOS.forEach(v=>$(v.shape==='wide'?'#workWide':'#workTall').appendChild(card(v)));
+/* short-form row: one line, the arrows slide it by the number of whole videos on screen */
+const tall=$('#workTall'), tPrev=$('.tall-nav.prev'), tNext=$('.tall-nav.next');
+$$('#workTall .vcard').forEach(c=>c.classList.remove('rv')); // the row fades in as one, so videos off to the side are never blank
+function tallNav(){const max=tall.scrollWidth-tall.clientWidth;tPrev.disabled=tall.scrollLeft<=4;tNext.disabled=tall.scrollLeft>=max-4}
+function tallSlide(dir){const c=$('#workTall .vcard:not(.hide)');if(!c)return;const gap=parseFloat(getComputedStyle(tall).columnGap), step=c.offsetWidth+gap;
+  const n=Math.max(1,Math.floor((tall.clientWidth+gap)/step)), at=Math.round(tall.scrollLeft/step);
+  tall.scrollTo({left:(at+dir*n)*step,behavior:reduce?'auto':'smooth'})}
+tPrev.addEventListener('click',()=>tallSlide(-1));tNext.addEventListener('click',()=>tallSlide(1));
+tall.addEventListener('scroll',tallNav,{passive:true});new ResizeObserver(tallNav).observe(tall);tallNav();
 $$('.filters button').forEach(b=>b.addEventListener('click',()=>{
   $$('.filters button').forEach(x=>x.classList.toggle('on',x===b));
   const f=b.dataset.f;
@@ -708,7 +726,7 @@ $$('.filters button').forEach(b=>b.addEventListener('click',()=>{
   const wideVisible=$$('#workWide .vcard:not(.hide)').length, tallVisible=$$('#workTall .vcard:not(.hide)').length;
   $('#workWide').style.display=wideVisible?'':'none';
   $('#workWide').classList.toggle('two',wideVisible<3);
-  $('#workTall').style.display=tallVisible?'':'none';
+  $('#tallRow').style.display=tallVisible?'':'none';tall.scrollLeft=0;tallNav();
   $$('#work .vcard').forEach(c=>c.classList.remove('rv','in','swap'));void $('#work').offsetWidth;
   $$('#work .vcard:not(.hide)').forEach((c,i)=>{c.style.setProperty('--sd',i*.04+'s');c.classList.add('swap')});
 }));
