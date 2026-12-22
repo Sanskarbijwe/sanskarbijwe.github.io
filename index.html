@@ -192,7 +192,7 @@ textarea.inp{min-height:110px;resize:vertical}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .form-err{margin-top:16px;padding:14px;border-radius:10px;background:#41152a;color:#ffd0d8;font-size:15px;display:none}.form-err.show{display:block}
 .success{text-align:center;padding:48px 10px}.success .tick{width:84px;height:84px;margin:0 auto 22px;border-radius:50%;display:grid;place-items:center;background:var(--btn);color:#fff}
-.success .tick svg{width:38px}.success h4{font-size:28px}.success p{color:var(--mute);margin:12px auto 0;max-width:44ch}.success .btn{margin-top:24px}
+.success .tick svg{width:38px}.success .spin{width:34px;height:34px;border-color:rgba(255,255,255,.3);border-top-color:#fff}.order-form.sent>:not(.success){display:none}.success.sending .spin{display:block}.success.sending .tick svg,.success.sending .btn{display:none}.success h4{font-size:28px}.success p{color:var(--mute);margin:12px auto 0;max-width:44ch}.success .btn{margin-top:24px}
 
 /* booking */
 .book{display:grid;grid-template-columns:320px minmax(0,1fr);background:var(--glass);border-radius:28px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line),0 60px 140px -50px rgba(139,92,246,.8)}
@@ -456,9 +456,9 @@ footer h2{max-width:15ch;margin-inline:auto;text-align:center;font-size:clamp(40
         </div>
         <!-- step 3 -->
         <div class="bstep" id="bk3">
-          <div class="success">
-            <div class="tick"><svg viewBox="0 0 36 36" fill="none"><path d="M9 18.5l6 6 12-13" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-            <h4>Your call is requested!</h4>
+          <div class="success" id="bkResult" role="status">
+            <div class="tick"><span class="spin"></span><svg viewBox="0 0 36 36" fill="none"><path d="M9 18.5l6 6 12-13" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <h4 id="bkTitle">Your call is requested!</h4>
             <p id="bkDone">We'll confirm by email shortly with a Google Meet link.</p>
             <button class="btn btn-ghost" type="button" id="bkAgain">Book another time</button>
           </div>
@@ -769,16 +769,20 @@ if(!firstVisit){$('#oFree').remove();$('#oFreeLine').remove()}
 
 /* ---------- submit helper ---------- */
 async function send(payload){
-  const res=await fetch(FORM_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});
+  // A plain form post: JSON would make the browser ask the slow mail service for permission first, doubling the wait.
+  // keepalive lets it finish even if the visitor leaves the page. No automatic retry, so nothing is emailed twice.
+  const res=await fetch(FORM_ENDPOINT,{method:'POST',headers:{'Accept':'application/json'},body:new URLSearchParams(payload),keepalive:true,signal:AbortSignal.timeout?AbortSignal.timeout(180000):undefined});
   let data={};try{data=await res.json()}catch(e){}
   if(!res.ok||String(data.success)==='false') throw new Error(data.message||'Request failed');
   return data;
 }
 const emailOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
 function mark(input,ok){input.classList.toggle('bad',!ok);const e=input.closest('.field').querySelector('.err');if(e)e.classList.toggle('show',!ok);return ok}
+// open the connection to the mail service as soon as someone starts filling in a form
+addEventListener('focusin',function warm(e){if(!e.target.closest('#bookForm,#orderForm'))return;removeEventListener('focusin',warm);
+  const l=document.createElement('link');l.rel='preconnect';l.href=new URL(FORM_ENDPOINT).origin;l.crossOrigin='anonymous';document.head.appendChild(l)});
 function setLoading(btn,on){btn.disabled=on;btn.classList.toggle('loading',on)}
 
-function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
 /* ---------- booking ---------- */
 const IST_OFFSET=330; // minutes
@@ -848,15 +852,20 @@ bf.addEventListener('submit',async e=>{
   if(!ok||!pickedDate||!pickedSlot) return;
   if($('input[name=_honey]',bf).value) return;
   const btn=$('button[type=submit]',bf);setLoading(btn,true);
+  // move on straight away; the mail service can take a while, so it finishes in the background
+  const first=name.value.trim().split(' ')[0], when=selText(), mail=email.value.trim();
+  $('#bkResult').classList.add('sending');$('#bkTitle').textContent=`Got it, ${first}!`;
+  $('#bkDone').textContent=`Sending your request for ${when}. No need to wait here, you can keep browsing this page.`;
+  toStep(3);
   try{
     await send({_subject:`New call booking: ${name.value.trim()} — ${pickedDate.toLocaleDateString('en-IN',{day:'numeric',month:'short'})}, ${fmt12(pickedSlot)} IST`,_template:'table',_replyto:email.value.trim(),
       'Request type':'Discovery call booking',Name:name.value.trim(),Email:email.value.trim(),WhatsApp:`+91 ${pd.slice(0,5)} ${pd.slice(5)}`,
       'Requested slot (IST)':`${dateLabel(pickedDate)}, ${fmt12(pickedSlot)}`,'Client timezone':userTZ||'unknown','Client local time':userIsIST?'Same as IST':localLabel(pickedDate,pickedSlot),
       'Wants to discuss':$('#bkNote').value.trim()||'—','Sent from':location.href});
-    $('#bkDone').textContent=`Thanks ${name.value.trim().split(' ')[0]}! You requested ${selText()}. We'll confirm at ${email.value.trim()} with a Google Meet link within 24 hours.`;
-    toStep(3);
-  }catch(err){fe.textContent='Something went wrong booking your call. Please try again in a moment.';fe.classList.add('show')}
-  finally{setLoading(btn,false)}
+    $('#bkTitle').textContent='Your call is requested!';
+    $('#bkDone').textContent=`Thanks ${first}! You requested ${when}. We'll confirm at ${mail} with a Google Meet link within 24 hours.`;
+  }catch(err){fe.textContent="We couldn't confirm that your request was sent. Your details are still here, please try again.";fe.classList.add('show');toStep(2)}
+  finally{setLoading(btn,false);$('#bkResult').classList.remove('sending')}
 });
 $$('#bookForm .inp').forEach(i=>i.addEventListener('input',()=>{i.classList.remove('bad');const e=i.closest('.field').querySelector('.err');e&&e.classList.remove('show')}));
 /* ---------- style order form ---------- */
@@ -874,12 +883,21 @@ of.addEventListener('submit',async e=>{
   if($('input[name=_honey]',of).value) return;
   const free=opt==='First edit free', first=name.value.trim().split(' ')[0];
   const btn=$('button[type=submit]',of);setLoading(btn,true);
+  // same as booking: answer straight away, let the slow mail service finish in the background
+  const style=pickedStyle, box=document.createElement('div');box.className='success sending';box.setAttribute('role','status');
+  box.innerHTML='<div class="tick"><span class="spin"></span><svg viewBox="0 0 36 36" fill="none"><path d="M9 18.5l6 6 12-13" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h4></h4><p></p>';
+  const say=(h,p)=>{$('h4',box).textContent=h;$('p',box).textContent=p};
+  say(`Got it, ${first}!`,'Sending your order. No need to wait here, you can keep browsing this page.');
+  of.append(box);of.classList.add('sent');
+  const top=of.getBoundingClientRect().top; if(top<0||top>innerHeight*.6) glideTo(()=>of.getBoundingClientRect().top+scrollY-92);
   try{
-    await send({_subject:`New ${free?'FREE':'paid'} edit order: ${name.value.trim()} — ${pickedStyle?pickedStyle.name:'No style picked'}`,_template:'table',...(isEmail?{_replyto:cv}:{}),
-      'Request type':'Style order',Name:name.value.trim(),'Instagram / email':cv,'Style':pickedStyle?pickedStyle.name:'Not selected (optional)','Style ID':pickedStyle?pickedStyle.id:'—',
+    await send({_subject:`New ${free?'FREE':'paid'} edit order: ${name.value.trim()} — ${style?style.name:'No style picked'}`,_template:'table',...(isEmail?{_replyto:cv}:{}),
+      'Request type':'Style order',Name:name.value.trim(),'Instagram / email':cv,'Style':style?style.name:'Not selected (optional)','Style ID':style?style.id:'—',
       'Option':opt,'Free or paid':free?'FREE first edit':'Paid','Raw footage':link.value.trim(),Notes:notes.value.trim()||'—','Sent from':location.href});
-    of.innerHTML=`<div class="success"><div class="tick"><svg viewBox="0 0 36 36" fill="none"><path d="M9 18.5l6 6 12-13" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h4>Order received!</h4><p>Thanks ${escapeHtml(first)}. I've got your footage link and ${pickedStyle?'your '+escapeHtml(pickedStyle.name)+' pick':'your details'}${free?' for your free first edit':''}. I'll reply at ${escapeHtml(cv)} within 24 hours.</p></div>`;
-  }catch(err){fe.textContent='Something went wrong sending your order. Please try again in a moment.';fe.classList.add('show')}
+    box.classList.remove('sending');
+    say('Order received!',`Thanks ${first}. I've got your footage link and ${style?'your '+style.name+' pick':'your details'}${free?' for your free first edit':''}. I'll reply at ${cv} within 24 hours.`);
+  }catch(err){box.remove();of.classList.remove('sent');fe.textContent="We couldn't confirm that your order was sent. Your details are still here, please try again.";fe.classList.add('show');
+    glideTo(()=>fe.getBoundingClientRect().top+scrollY-innerHeight/2)}
   finally{setLoading(btn,false)}
 });
 $$('#orderForm .inp').forEach(i=>i.addEventListener('input',()=>{i.classList.remove('bad');const e=i.closest('.field').querySelector('.err');e&&e.classList.remove('show')}));
