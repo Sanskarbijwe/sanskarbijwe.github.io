@@ -517,6 +517,7 @@ const VIDEOS = [
   {id:"brand-design", cat:["long","motion"], shape:"wide"},
   {id:"stop-chasing-followers", cat:["long","motion"], shape:"wide"},
   {id:"premium-talking-head", cat:["long"],          shape:"wide"},
+  {id:"aussie-creators", cat:["short","motion"],shape:"tall"},
   {id:"chatgpt-ideas", cat:["short","motion"],shape:"tall"},
   {id:"three-ways-editor", cat:["short","motion"],shape:"tall"},
   {id:"robertraw-short", cat:["short","motion"],shape:"tall"},
@@ -692,7 +693,7 @@ let current=null;
 // Videos stream from the jsDelivr CDN (same files as this repo, pinned to a commit) because GitHub Pages
 // serves large files very slowly. If the CDN fails, the player falls back to the copy on this site.
 // When adding a video: commit it, then set the commit hash below to that commit (or newer).
-const VCDN='https://cdn.jsdelivr.net/gh/Sanskarbijwe/sanskarbijwe.github.io@1cf4c4e/videos/';
+const VCDN='https://cdn.jsdelivr.net/gh/Sanskarbijwe/sanskarbijwe.github.io@714de0e/videos/';
 // Videos newer than that commit play from this site until the hash above is bumped; then empty this list.
 const NOT_ON_CDN=[];
 const vLocal=id=>`videos/${id}.mp4?v=4`, vUrl=id=>NOT_ON_CDN.includes(id)?vLocal(id):VCDN+id+'.mp4';
