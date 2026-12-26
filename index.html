@@ -107,6 +107,7 @@ h1 .l{display:block;white-space:nowrap}/* one line for every word, so the page n
 .marquee span::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--vio);margin-left:48px;vertical-align:middle}
 
 /* keep animated bits on their own layers so the glows behind them are never repainted */
+#dots{transition:opacity .25s}.gliding #dots{opacity:0}
 #dots{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;max-width:none;z-index:-1;pointer-events:none}
 body::before{will-change:transform}
 .duo{padding-top:0;padding-bottom:clamp(32px,4vw,56px)}
@@ -551,33 +552,53 @@ addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
 
 /* ---------- smooth gliding scroll for every in-page link ----------
    Done here instead of CSS because browsers drop native smooth scrolling when system animations are off. */
-let glide=0;
+let glide=0, glideOn=null, lastWheel=-1e4, tail=false; // glideOn: the slide that is running now; tail: a touchpad swipe from before it is still dying out
+const stopScroll=()=>{cancelAnimationFrame(glide);wheelTo=null;if(!glideOn)return;clearTimeout(glideOn.safety);glideOn=null;
+  document.documentElement.classList.remove('gliding');dispatchEvent(new Event('scroll'))};
 function glideTo(y){
   stopScroll();
-  const from=scrollY, end=()=>Math.max(0,Math.min(y(),document.documentElement.scrollHeight-innerHeight));
-  const ms=Math.min(1500,650+Math.abs(end()-from)*.14); let t0=0;
-  const step=now=>{t0=t0||now;const p=Math.min(1,(now-t0)/ms),e=p<.5?8*p**4:1-(-2*p+2)**4/2;
-    scrollTo(0,from+(end()-from)*e); // target is re-read each frame, so late-loading images cannot throw it off
-    if(p<1) glide=requestAnimationFrame(step)};
+  let from=scrollY; const end=()=>Math.max(0,Math.min(y(),document.documentElement.scrollHeight-innerHeight)), start=performance.now();
+  const way=end()-from, near=innerHeight*1.5, skip=Math.abs(way)>near*1.6; // far away: skip the middle, slide the last screen and a half. Light on slow computers
+  const ms=skip?850:Math.min(900,380+Math.abs(way)*.3), run=glideOn={start,safety:0}; let t0=0; tail=start-lastWheel<300;
+  if(skip) document.documentElement.classList.add('gliding'); // long way: the background rests meanwhile
+  const finish=()=>{if(glideOn!==run)return;const at=Math.round(end());scrollTo(0,at);stopScroll();
+    // line up again if something above changed size, or if the end of a touchpad swipe nudged the page
+    const settle=()=>{if(glideOn)return;if(tail&&performance.now()-lastWheel<200)return setTimeout(settle,120);
+      const off=Math.abs(end()-scrollY); if(off>3&&(tail?off<300:Math.abs(scrollY-at)<2)) scrollTo({top:end(),behavior:reduce?'auto':'smooth'}); tail=false};
+    setTimeout(settle,300)};
+  let moved=false;
+  const step=now=>{if(glideOn!==run)return;
+    if(skip&&!moved){moved=true;from=end()-Math.sign(way)*near;scrollTo(0,from);glide=requestAnimationFrame(step);return}
+    t0=t0||now;const p=Math.min(1,(now-t0)/ms);
+    if(p===1) return finish();
+    scrollTo(0,from+(end()-from)*(1-(1-p)**3)); // moves at once, then settles; the target is re-read each frame, so late-loading images cannot throw it off
+    glide=requestAnimationFrame(step)};
   glide=requestAnimationFrame(step);
+  // a computer too busy to draw the slide still gets there, without a wait
+  run.safety=setTimeout(()=>{if(!t0)return finish();run.safety=setTimeout(finish,ms+100)},350);
 }
-/* Mouse-wheel steps ease into each other instead of jumping. Touch and keyboard scrolling stay native. */
+/* Mouse-wheel steps ease into each other instead of jumping. Touchpads, touch and keyboard scrolling stay native. */
 let wheelTo=null, wheelPos=0, wheelT=0;
-const stopScroll=()=>{cancelAnimationFrame(glide);wheelTo=null};
 ['touchstart','keydown','mousedown'].forEach(n=>addEventListener(n,stopScroll,{passive:true}));
 function wheelStep(now){
   if(wheelTo===null) return;
   if(Math.abs(scrollY-wheelPos)>2){wheelTo=null;return} // something else moved the page: let it win
-  const dt=Math.min(50,now-wheelT); wheelT=now;
+  const dt=Math.min(120,now-wheelT); wheelT=now;
   wheelPos+=(wheelTo-wheelPos)*(1-Math.exp(-dt/120));
   const done=Math.abs(wheelTo-wheelPos)<.5; if(done) wheelPos=wheelTo;
   scrollTo(0,wheelPos); wheelPos=done?wheelPos:Math.abs(scrollY-wheelPos)>1.5?scrollY:wheelPos;
   if(done) wheelTo=null; else glide=requestAnimationFrame(wheelStep);
 }
 addEventListener('wheel',e=>{
+  const now=e.timeStamp, gap=now-lastWheel, firm=Math.abs(e.deltaY)*(e.deltaMode?34:1)>=24; lastWheel=now; // firm: a real scroll, not a leftover
+  // a touchpad keeps sending small scrolls after the fingers have left it: those must not stop a slide that a button just started
+  if(gap>200&&firm) tail=false;
+  if(tail||(glideOn&&(now-glideOn.start<350||!firm))){if(e.cancelable)e.preventDefault();return}
+  if(glideOn) stopScroll();
   if(e.ctrlKey||e.shiftKey||e.defaultPrevented||Math.abs(e.deltaX)>Math.abs(e.deltaY)) return;
   if(document.body.classList.contains('menu-open')||document.body.style.overflow==='hidden') return;
   const box=e.target.closest&&e.target.closest('.slots,textarea'); if(box&&box.scrollHeight>box.clientHeight+1){stopScroll();return}
+  if(e.wheelDeltaY%120!==0){wheelTo=null;return} // a touchpad: already smooth by itself
   e.preventDefault();
   const d=e.deltaY*(e.deltaMode===1?34:e.deltaMode===2?innerHeight:1), max=document.documentElement.scrollHeight-innerHeight;
   const fresh=wheelTo===null; if(fresh){cancelAnimationFrame(glide);wheelPos=wheelTo=scrollY;wheelT=performance.now()}
@@ -650,6 +671,8 @@ const observeRv=()=>$$('.rv:not(.in)').forEach(el=>io.observe(el));
     else if(s>1.4) g.drawImage(disc[p.c],x-s/2,y-s/2,s,s); else g.fillRect(x-s/2,y-s/2,s,s);
   }
   function frame(now){
+    if(document.documentElement.classList.contains('gliding')){running=false;return} // a long slide: rest, then carry on from the new place
+    if(Math.abs(scrollY-sy)>H) sy=scrollY;
     const dt=last?Math.min(60,now-last):16; last=now;
     const e=1-Math.exp(-dt/110), ease=(a,b)=>Math.abs(b-a)<.0005?b:a+(b-a)*e;
     P.x+=(P.tx-P.x)*Math.min(1,e*1.6);P.y+=(P.ty-P.y)*Math.min(1,e*1.6);P.on=ease(P.on,P.ton);
@@ -859,7 +882,9 @@ new IntersectionObserver(es=>$('.wa-float').classList.toggle('mini',es[es.length
 /* ---------- Cal.com: loads only when the booking section is close; the built-in calendar takes over if it can't load ---------- */
 if(CAL_LINK){
   const main=$('#book .book-main'), box=$('#calBox'), load=$('#calLoad');
+  let started=false;
   const start=()=>{
+    if(started) return; started=true;
     main.classList.add('cal-on');load.hidden=false;box.hidden=false;box.style.cssText='height:0;min-height:0;overflow:hidden';
     // slow or failed: show the built-in calendar. If Cal.com turns up late it still takes over, unless a date is already picked there.
     const done=ok=>{clearTimeout(late);load.hidden=true;
@@ -876,6 +901,8 @@ if(CAL_LINK){
     Cal('ui',{theme:'dark',hideEventTypeDetails:true,cssVarsPerTheme:{dark:{'cal-brand':'#8b5cf6'},light:{'cal-brand':'#6d28d9'}}});
   };
   new IntersectionObserver((es,io)=>{if(es.some(e=>e.isIntersecting)){io.disconnect();start()}},{rootMargin:'1200px 0px'}).observe($('#book'));
+  // reaching for a "Book a call" button gives the calendar a head start
+  ['pointerover','touchstart','focusin'].forEach(n=>document.addEventListener(n,e=>{if(e.target.closest&&e.target.closest('a[href="#book"]'))start()},{passive:true}));
 }
 
 /* ---------- booking ---------- */
