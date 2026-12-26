@@ -324,7 +324,7 @@ footer h2{max-width:15ch;margin-inline:auto;text-align:center;font-size:clamp(40
   <div class="wrap">
     <div class="head rv"><h2>Edits that <em>stop the scroll</em></h2><p>Recent exports. <span class="hint-mouse">Hover to preview, click to watch with sound.</span><span class="hint-touch">Tap a video to watch it with sound.</span></p></div>
     <div class="filters" role="group" aria-label="Filter work"><button class="on" data-f="all">All work</button><button data-f="long">Long form</button><button data-f="short">Short form</button><button data-f="motion">Motion graphics</button></div>
-    <div class="work-wide two" id="workWide"></div>
+    <div class="work-wide" id="workWide"></div>
     <div class="tall-row rv" id="tallRow">
       <button class="tall-nav prev" type="button" aria-label="Show previous short-form videos" aria-controls="workTall" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <div class="work-tall" id="workTall"></div>
@@ -500,9 +500,8 @@ const WHATSAPP = "917249185458";
 // Cal.com booking link without the domain (example: "yourname/30min"). Empty keeps the built-in calendar.
 const CAL_LINK = "sanskar-bijwe-f8siqr/15min";
 const VIDEOS = [
-  {id:"interest-media", cat:["long","motion"], shape:"wide"}, // the first wide video gets the big spot when 3 are showing
+  {id:"interest-media", cat:["long","motion"], shape:"wide"}, // the first wide video gets the big spot (with 4 they sit two by two)
   {id:"premium-talking-head", cat:["long"],          shape:"wide"},
-  {id:"stop-chasing-followers", cat:["long","motion"], shape:"wide"},
   {id:"brand-design", cat:["long","motion"], shape:"wide"},
   {id:"key2-the-key", cat:["short","motion"],shape:"tall"},
   {id:"aussie-creators", cat:["short","motion"],shape:"tall"},
