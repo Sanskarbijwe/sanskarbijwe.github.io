@@ -110,6 +110,7 @@ h1 .l{display:block;white-space:nowrap}/* one line for every word, so the page n
 #dots{transition:opacity .25s}.gliding #dots{opacity:0}
 #dots{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;max-width:none;z-index:-1;pointer-events:none}
 body::before{will-change:transform}
+.marquee.rest div,.spark.rest::before{animation-play-state:paused}
 .duo{padding-top:0;padding-bottom:clamp(32px,4vw,56px)}
 .duo .head{display:block;text-align:center;position:relative;z-index:1;margin-bottom:0}.duo h2{max-width:20ch;margin-inline:auto;position:relative;left:-7vw}
 .pic{--m:linear-gradient(transparent 1%,rgba(0,0,0,.35) 22%,#000 46%,#000 76%,transparent 99%),linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);position:absolute;inset:0;overflow:hidden;-webkit-mask:var(--m);-webkit-mask-composite:source-in;mask:var(--m);mask-composite:intersect}
@@ -336,7 +337,7 @@ footer h2{max-width:15ch;margin-inline:auto;text-align:center;font-size:clamp(40
 
 <section class="duo" id="how">
   <div class="duo-top"><div class="wrap head rv"><h2>AI's acceleration and <em>editor's creativity</em></h2></div>
-  <div class="fresco"><div class="pic"><div class="pos"><img src="img/creation-1440.webp?v=2" srcset="img/creation-960.webp?v=2 960w, img/creation-1440.webp?v=2 1440w, img/creation-1920.webp?v=2 1920w, img/creation-3840.webp?v=2 3840w" sizes="100vw" width="3840" height="2560" alt="A white robot and a painted Renaissance figure reach out and touch fingertips, with a burst of light between them" loading="lazy" decoding="async"></div></div><div class="pos"><span class="spark" aria-hidden="true"></span></div></div></div>
+  <div class="fresco"><div class="pic"><div class="pos"><img src="img/creation-1440.webp?v=3" srcset="img/creation-960.webp?v=3 960w, img/creation-1440.webp?v=3 1440w, img/creation-1920.webp?v=3 1920w" sizes="100vw" width="3840" height="2560" alt="A white robot and a painted Renaissance figure reach out and touch fingertips, with a burst of light between them" loading="lazy" decoding="async"></div></div><div class="pos"><span class="spark" aria-hidden="true"></span></div></div></div>
   <div class="wrap roles">
     <div><h3 class="rv up" style="--d:0.00s">Claude Opus 5.6</h3><ul><li class="rv up" style="--d:0.09s">Finds the silences and the weak takes</li><li class="rv up" style="--d:0.18s">Builds captions and motion graphics</li><li class="rv up" style="--d:0.27s">Gets to a first cut fast</li></ul></div>
     <div><h3 class="rv up" style="--d:0.12s">Sanskar Bijwe</h3><ul><li class="rv up" style="--d:0.21s">Picks the hook and shapes the story</li><li class="rv up" style="--d:0.30s">Refines the pacing, sound and colour</li><li class="rv up" style="--d:0.39s">Checks every frame before you see it</li></ul></div>
@@ -503,6 +504,7 @@ const VIDEOS = [
   {id:"interest-media", cat:["long","motion"], shape:"wide"}, // the first wide video gets the big spot (with 4 they sit two by two)
   {id:"premium-talking-head", cat:["long"],          shape:"wide"},
   {id:"brand-design", cat:["long","motion"], shape:"wide"},
+  {id:"huge-audience", cat:["short","motion"],shape:"tall"},
   {id:"views-vs-buyers", cat:["short","motion"],shape:"tall"},
   {id:"key2-the-key", cat:["short","motion"],shape:"tall"},
   {id:"aussie-creators", cat:["short","motion"],shape:"tall"},
@@ -537,7 +539,9 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)
   const n=a.id==='offer'?'click-free-edit':a.hasAttribute('data-wa')?'click-whatsapp':h.includes('instagram.com')?'click-instagram':h==='#book'?'click-book-a-call':h==='#order'?'click-start-a-project':'';if(n)track(n)});
 
 /* ---------- nav ---------- */
-const nav=$('#nav'), onScroll=()=>{nav.classList.toggle('scrolled',scrollY>30);nav.style.setProperty('--p',Math.min(1,scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)).toFixed(4))};
+let pageEnd=1; // measured only when the page changes size, never while scrolling
+const nav=$('#nav'), onScroll=()=>{nav.classList.toggle('scrolled',scrollY>30);nav.style.setProperty('--p',Math.min(1,scrollY/pageEnd).toFixed(4))};
+new ResizeObserver(()=>{pageEnd=Math.max(1,document.documentElement.scrollHeight-innerHeight);onScroll()}).observe(document.body);
 addEventListener('scroll',onScroll,{passive:true});onScroll();
 { // underline the menu link of the section on screen
   const links=$$('.nav-links a'), spy=new IntersectionObserver(es=>es.forEach(e=>{const a=links.find(l=>l.hash==='#'+e.target.id);if(!a)return;
@@ -613,6 +617,8 @@ document.addEventListener('click',e=>{
 });
 
 /* ---------- reveal ---------- */
+/* endless animations rest while they are off screen */
+{const rest=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('rest',!e.isIntersecting)));$$('.marquee,.spark').forEach(x=>rest.observe(x))}
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08});
 const observeRv=()=>$$('.rv:not(.in)').forEach(el=>io.observe(el));
 
@@ -648,8 +654,8 @@ const observeRv=()=>$$('.rv:not(.in)').forEach(el=>io.observe(el));
   const disc=COLORS.map(c=>{const o=document.createElement('canvas');o.width=o.height=16;const x=o.getContext('2d');x.fillStyle=`rgb(${c})`;x.beginPath();x.arc(8,8,7.5,0,TAU);x.fill();return o});
   const rnd=Math.random, kind=()=>{const r=rnd();return r<.12?0:r<.34?1:r<.62?2:r<.82?3:r<.93?4:5};
   const make=(n,f)=>Array.from({length:n},f).sort((a,b)=>a.c-b.c); // same colours together: fewer colour changes while drawing
-  const dome=make(6000,()=>{const y=rnd(),a=rnd()*TAU,q=Math.sqrt(1-y*y);return{x:q*Math.cos(a),y,z:q*Math.sin(a),c:kind(),s:.9+rnd()*rnd()*1.9,a:.55+rnd()*.45,big:rnd()<.045}});
-  const loose=make(900,()=>({u:rnd(),v:rnd(),d:.25+rnd()*.75,c:kind(),s:.6+rnd()*1.1,a:.3+rnd()*.5,big:rnd()<.05}));
+  const dome=make(2600,()=>{const y=rnd(),a=rnd()*TAU,q=Math.sqrt(1-y*y);return{x:q*Math.cos(a),y,z:q*Math.sin(a),c:kind(),s:1.1+rnd()*rnd()*2,a:.6+rnd()*.45,big:rnd()<.045}});
+  const loose=make(420,()=>({u:rnd(),v:rnd(),d:.25+rnd()*.75,c:kind(),s:.6+rnd()*1.1,a:.3+rnd()*.5,big:rnd()<.05}));
   let W=0,H=0,heroH=0,dpr=1,part=lite?.4:1,running=false,last=0,seen=0,slow=0;
   const P={x:0,y:0,tx:0,ty:0,on:0,ton:0}; // where the dots think the cursor is, where it really is, and how strongly it pushes
   let nx=0,ny=0,sy=scrollY; // eased cursor position from the middle of the screen (-.5 to .5) and eased scroll
@@ -685,7 +691,7 @@ const observeRv=()=>$$('.rv:not(.in)').forEach(el=>io.observe(el));
       g.globalCompositeOperation='destination-out';g.fillStyle=f;g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over'}
     if(P.on>.01){g.globalAlpha=P.on;const r=g.createRadialGradient(P.x,P.y,0,P.x,P.y,260);r.addColorStop(0,'rgba(139,92,246,.16)');r.addColorStop(1,'rgba(139,92,246,0)');g.fillStyle=r;g.fillRect(P.x-260,P.y-260,520,520)}
     // loose dots: the nearer they are, the more they shift
-    let c=-1; const n=Math.min(loose.length,W*H/3300*part|0), step=loose.length/n, span=H+80;
+    let c=-1; const n=Math.min(loose.length,W*H/5200*part|0), step=loose.length/n, span=H+80;
     for(let i=0;i<n;i++){const p=loose[i*step|0]; if(p.c!==c){c=p.c;g.fillStyle=`rgb(${COLORS[c]})`}
       const y=(((p.v*span-ny*70*p.d*soft-sy*.16*p.d)%span)+span)%span-40; dot(p.u*W-nx*90*p.d*soft,y,p,p.a*p.d,0)}
     // the dome: a big ball of dots that turns with the cursor, brightest along its edge
@@ -757,10 +763,12 @@ let current=null;
 // Videos stream from the jsDelivr CDN (same files as this repo, pinned to a commit) because GitHub Pages
 // serves large files very slowly. If the CDN fails, the player falls back to the copy on this site.
 // When adding a video: commit it, then set the commit hash below to that commit (or newer).
-const VCDN='https://cdn.jsdelivr.net/gh/Sanskarbijwe/sanskarbijwe.github.io@fafe36e/videos/';
+const VCDN='https://cdn.jsdelivr.net/gh/Sanskarbijwe/sanskarbijwe.github.io@f07ea48/videos/';
 // Videos newer than that commit play from this site until the hash above is bumped; then empty this list.
 const NOT_ON_CDN=[];
 const vLocal=id=>`videos/${id}.mp4?v=4`, vUrl=id=>NOT_ON_CDN.includes(id)?vLocal(id):VCDN+id+'.mp4';
+// Hovering plays a small silent 6-second clip (previews/<id>.mp4); the full video loads only when someone opens it.
+const pUrl=id=>NOT_ON_CDN.includes(id)?`previews/${id}.mp4`:VCDN.replace('/videos/','/previews/')+id+'.mp4';
 function useLocalOnError(x){x.addEventListener('error',()=>{const l=x.dataset.local;if(l&&x.getAttribute('src')&&x.getAttribute('src')!==l){x.dataset.src=l;x.src=l;x.play().catch(()=>{})}})}
 // Stop a hover preview AND cancel its download, so it never eats the bandwidth of the video being watched.
 function stopVid(x){x.pause();x.closest('.vcard').classList.remove('playing');if(x.getAttribute('src')){x.removeAttribute('src');x.load()}}
@@ -768,14 +776,16 @@ const playSvg='<svg viewBox="0 0 12 14"><path d="M0 0l12 7-12 7z" fill="#fff"/><
 function card(v){
   const el=document.createElement('article');
   el.className=`vcard ${v.shape} rv`;el.dataset.cat=v.cat.join(' ');el.dataset.id=v.id;el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label','Play '+(v.shape==='wide'?'long-form':'short-form')+' video');
-  el.innerHTML=`<img src="posters/small/${v.id}.webp" srcset="posters/small/${v.id}.webp ${v.shape==='wide'?'960w':'540w'}, posters/${v.id}.jpg?v=3 ${v.shape==='wide'?'1280w':'720w'}" sizes="${v.shape==='wide'?'(max-width:860px) 100vw, 820px':'(max-width:860px) 50vw, 300px'}" alt="" loading="lazy" decoding="async" onerror="this.remove()">
-    <video muted loop playsinline preload="none" data-src="${vUrl(v.id)}" data-local="${vLocal(v.id)}"></video>
+  el.innerHTML=`<img src="posters/small/${v.id}.webp" srcset="posters/small/${v.id}.webp ${v.shape==='wide'?'960w':'540w'}, posters/large/${v.id}.webp ${v.shape==='wide'?'1280w':'720w'}" sizes="${v.shape==='wide'?'(max-width:860px) 100vw, 820px':'(max-width:860px) 50vw, 300px'}" alt="" loading="lazy" decoding="async" onerror="this.remove()">
+    <video muted loop playsinline preload="none" data-src="${pUrl(v.id)}" data-local="previews/${v.id}.mp4"></video>
     <span class="vplay">${playSvg}</span>`;
   const vid=$('video',el);useLocalOnError(vid);
   if(fine){
-    el.addEventListener('mouseenter',()=>{ if(current&&current!==vid) stopVid(current); current=vid;
-      if(!vid.getAttribute('src')) vid.src=vid.dataset.src; vid.play().then(()=>el.classList.add('playing')).catch(()=>{})});
-    el.addEventListener('mouseleave',()=>stopVid(vid));
+    let wait; // a short pause first, so a mouse that only passes by downloads nothing
+    el.addEventListener('mouseenter',()=>{clearTimeout(wait);wait=setTimeout(()=>{ if(current&&current!==vid) stopVid(current); current=vid;
+      if(!vid.getAttribute('src')) vid.src=vid.dataset.src; vid.play().then(()=>el.classList.add('playing')).catch(()=>{})},180)});
+    el.addEventListener('mouseleave',()=>{clearTimeout(wait);stopVid(vid)});
+    el.addEventListener('click',()=>clearTimeout(wait));
     if(!reduce){
       el.addEventListener('mousemove',e=>{const r=el.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
         el.style.transform=`perspective(900px) rotateY(${x*6}deg) rotateX(${-y*6}deg) scale(1.015)`});
@@ -816,7 +826,7 @@ const lbRest=$$('main,.nav,footer,.wa-float'); // everything behind the player
 function openLB(v,card){
   $$('.vcard video').forEach(stopVid);current=null;lbCard=card||lbCard;
   lbm.style.display='none';lbv.style.display='';
-  lbv.dataset.local=vLocal(v.id);lbv.src=vUrl(v.id);lbv.poster=`posters/${v.id}.jpg?v=3`;
+  lbv.dataset.local=vLocal(v.id);lbv.src=vUrl(v.id);lbv.poster=`posters/large/${v.id}.webp`;
   const first=!lb.classList.contains('open');
   lb.classList.add('open');document.body.style.overflow='hidden';lbRest.forEach(x=>x.inert=true);
   lbv.play().catch(()=>{});
@@ -899,7 +909,7 @@ if(CAL_LINK){
     Cal('inline',{elementOrSelector:'#calBox',calLink:CAL_LINK,config:{layout:'month_view',theme:'dark'}});
     Cal('ui',{theme:'dark',hideEventTypeDetails:true,cssVarsPerTheme:{dark:{'cal-brand':'#8b5cf6'},light:{'cal-brand':'#6d28d9'}}});
   };
-  new IntersectionObserver((es,io)=>{if(es.some(e=>e.isIntersecting)){io.disconnect();start()}},{rootMargin:'1200px 0px'}).observe($('#book'));
+  new IntersectionObserver((es,io)=>{if(es.some(e=>e.isIntersecting)){io.disconnect();start()}},{rootMargin:'350px 0px'}).observe($('#book'));
   // reaching for a "Book a call" button gives the calendar a head start
   ['pointerover','touchstart','focusin'].forEach(n=>document.addEventListener(n,e=>{if(e.target.closest&&e.target.closest('a[href="#book"]'))start()},{passive:true}));
 }
